@@ -1,1 +1,11 @@
-export function progressPercent(completed,total){const t=Math.max(0,Number(total)||0),c=Math.max(0,Number(completed)||0);return t===0?0:Math.min(100,Math.round(c*100/t));}
+export function progressPercent(completed, total) {
+  const safeNumber = value => {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.max(0, number) : 0;
+  };
+  const totalCount = safeNumber(total);
+  const completedCount = safeNumber(completed);
+  return totalCount === 0
+    ? 0
+    : Math.min(100, Math.round((completedCount / totalCount) * 100));
+}

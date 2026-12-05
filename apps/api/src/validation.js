@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const email = z.email().max(254).transform(value => value.trim().toLowerCase());
+const email = z.string().trim().pipe(z.email().max(254)).transform(value => value.toLowerCase());
 const password = z.string().min(8, "Password must contain at least 8 characters").max(128);
 
 export const credentialsSchema = z.object({ email, password });
