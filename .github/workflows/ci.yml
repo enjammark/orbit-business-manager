@@ -9,6 +9,27 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: orbit
+          POSTGRES_PASSWORD: orbit_ci_password
+          POSTGRES_DB: orbit_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orbit -d orbit_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://orbit:orbit_ci_password@localhost:5432/orbit_ci
+      JWT_SECRET: ci-only-orbit-signing-secret-with-more-than-32-bytes
+      BOOTSTRAP_OWNER_EMAIL: owner@orbit.test
+      BOOTSTRAP_OWNER_KEY: ci-only-owner-registration-key
+      CORS_ORIGIN: http://localhost:5173
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,7 +39,9 @@ jobs:
         run: npm install
       - name: Check dependency security
         run: npm audit --audit-level=high
-      - name: Run API tests
+      - name: Apply PostgreSQL migrations
+        run: npm run migrate -w @orbit/api
+      - name: Run API unit and integration tests
         run: npm test
       - name: Build web application
         run: npm run build
