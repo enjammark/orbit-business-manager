@@ -4,6 +4,8 @@ on:
     branches: [main, feature/foundation]
   pull_request:
     branches: [main]
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -11,7 +13,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm install
-      - run: npm test
-      - run: npm run build
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Inspect dependency advisories
+        run: |
+          npm audit --json > /tmp/orbit-audit.json || true
+          node -e 'const a=require("/tmp/orbit-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities||{})) { console.log("AUDIT_PACKAGE",name,"severity="+v.severity,"direct="+v.isDirect,"range="+v.range,"fixAvailable="+JSON.stringify(v.fixAvailable)); for (const via of v.via||[]) if (typeof via==="object") console.log("AUDIT_ADVISORY",via.title,"url="+via.url,"range="+via.range); }'
+      - name: Run API tests
+        run: npm test
+      - name: Build web application
+        run: npm run build
