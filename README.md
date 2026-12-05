@@ -1,24 +1,52 @@
 # Orbit Business Manager
 
-A full-stack team and project management application with Owner and Staff roles.
+A responsive project and team management application with Owner and Staff roles.
 
 ## Stack
-- React + TypeScript + Vite
-- Node.js + Express
-- PostgreSQL
-- JWT authentication + bcrypt password hashing
-- Recharts for reporting
+React, TypeScript, Vite, Recharts, Node.js, Express, PostgreSQL, JWT and bcrypt. Optional notifications use EmailJS.
 
-## Development
-1. Copy `apps/api/.env.example` to `apps/api/.env` and configure PostgreSQL and JWT settings.
-2. Install dependencies: `npm install`
-3. Start both applications: `npm run dev`
+## Features
+- Login and registration with hashed passwords and server-side role enforcement.
+- Owner creates projects; project owner is automatically added as a member.
+- Add a registered staff account to a project by email.
+- Create, assign, prioritize and track tasks with due dates.
+- Staff can update the status only of tasks assigned to them.
+- Project progress and reports calculated from task records.
+- Search, task status filtering, weekly delivery chart and CSV export.
+- Responsive desktop and mobile interface.
+- Optional EmailJS notification when a new task is assigned.
 
-API: http://localhost:4000  
-Web: http://localhost:5173
+## Local setup
+Requirements: Node.js 20+ and PostgreSQL 14+.
 
-## Roles
-- Owner: manage projects, team members, tasks and reports.
-- Staff: view assigned work and update task status.
+1. Create a PostgreSQL database named orbit_business.
+2. Apply the migration from the repository root: psql "$DATABASE_URL" -f apps/api/sql/001_initial_schema.sql
+3. Copy apps/api/.env.example to apps/api/.env.
+4. Configure DATABASE_URL, JWT_SECRET and BOOTSTRAP_OWNER_EMAIL before registering the first account.
+5. Run npm install and npm run dev from the repository root.
+6. Open http://localhost:5173. API listens on port 4000.
 
-Never commit real credentials or `.env` files.
+The exact email in BOOTSTRAP_OWNER_EMAIL receives the Owner role on registration. Other registrations receive Staff. Do not commit .env files or secrets.
+
+## Environment variables
+API: NODE_ENV, PORT, DATABASE_URL, DATABASE_SSL, JWT_SECRET (32+ characters in production), JWT_EXPIRES_IN, CORS_ORIGIN (comma-separated origins), BOOTSTRAP_OWNER_EMAIL.
+
+Web: VITE_API_URL, VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, VITE_EMAILJS_PUBLIC_KEY. Copy apps/web/.env.example to apps/web/.env. EmailJS template variables: to_email, to_name, task_title, project_name, due_date. Configure EmailJS origin restrictions. VITE variables are public browser configuration and must not contain server secrets.
+
+## Deployment
+Create managed PostgreSQL and apply apps/api/sql/001_initial_schema.sql.
+
+Render API: repository root, build command npm install, start command npm run start -w @orbit/api. Set NODE_ENV=production, DATABASE_URL, JWT_SECRET, BOOTSTRAP_OWNER_EMAIL and CORS_ORIGIN to the deployed web origin. Set DATABASE_SSL=true if required by your database provider.
+
+Vercel web: import the repository, framework Vite, build command npm run build -w @orbit/web, output directory apps/web/dist. Set VITE_API_URL to the deployed API origin and optional EmailJS variables.
+
+## Verification
+Run npm test and npm run build from the root. After database configuration, GET /api/health should return database connected. Test owner and staff in separate accounts.
+
+## API
+POST /api/auth/register, POST /api/auth/login, GET /api/auth/me.
+GET/POST /api/projects, PATCH/DELETE /api/projects/:id.
+GET/POST /api/tasks, PATCH/DELETE /api/tasks/:id.
+GET /api/team, POST /api/team/projects/:projectId/members.
+GET /api/reports/overview.
+Authenticated routes use Bearer JWT. Owner-only operations are enforced by middleware.
