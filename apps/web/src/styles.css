@@ -13,3 +13,9 @@
 .activity-row time{font-size:8px;color:#9aa4b2;white-space:nowrap}
 .project-status{max-width:110px;background:#f0eeff;color:#6e60dc;border:0;border-radius:5px;padding:5px 7px;font-size:8px;text-transform:capitalize}
 @media(max-width:620px){.activity-row{gap:8px}.activity-row time{font-size:7px}.project-status{max-width:95px}}
+
+.task-actions{display:flex;align-items:center;gap:5px}
+.icon-action{width:28px;height:28px;display:inline-grid;place-items:center;background:#f4f3ff;color:#6e60dc;border:0;border-radius:6px}
+.icon-action:hover{background:#eae7ff}
+.icon-action.danger{background:#fff2f1;color:#c65e62}
+.icon-action.danger:hover{background:#ffe6e4}
