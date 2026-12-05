@@ -1,2 +1,5 @@
-import test from"node:test";import assert from"node:assert/strict";const p=(done,total)=>total>0?Math.min(100,Math.round(done*100/total)):0;
-test("empty progress is zero",()=>assert.equal(p(0,0),0));test("progress rounds",()=>assert.equal(p(2,3),67));test("progress caps at 100",()=>assert.equal(p(8,4),100));
+import test from"node:test";import assert from"node:assert/strict";import{progressPercent}from"../src/utils/progress.js";
+test("empty project progress is zero",()=>assert.equal(progressPercent(0,0),0));
+test("progress rounds to nearest integer",()=>assert.equal(progressPercent(2,3),67));
+test("progress is capped at one hundred",()=>assert.equal(progressPercent(8,4),100));
+test("invalid numeric input is treated as zero",()=>assert.equal(progressPercent("bad",3),0));

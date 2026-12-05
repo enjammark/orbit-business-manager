@@ -22,14 +22,14 @@ Requirements: Node.js 20+ and PostgreSQL 14+.
 1. Create a PostgreSQL database named orbit_business.
 2. Apply the migration from the repository root: psql "$DATABASE_URL" -f apps/api/sql/001_initial_schema.sql
 3. Copy apps/api/.env.example to apps/api/.env.
-4. Configure DATABASE_URL, JWT_SECRET and BOOTSTRAP_OWNER_EMAIL before registering the first account.
+4. Configure DATABASE_URL, JWT_SECRET and BOOTSTRAP_OWNER_EMAIL and BOOTSTRAP_OWNER_KEY before registering the first account. The matching owner email must also submit the private owner setup key in the registration form; other registrations become Staff.
 5. Run npm install and npm run dev from the repository root.
 6. Open http://localhost:5173. API listens on port 4000.
 
 The exact email in BOOTSTRAP_OWNER_EMAIL receives the Owner role on registration. Other registrations receive Staff. Do not commit .env files or secrets.
 
 ## Environment variables
-API: NODE_ENV, PORT, DATABASE_URL, DATABASE_SSL, JWT_SECRET (32+ characters in production), JWT_EXPIRES_IN, CORS_ORIGIN (comma-separated origins), BOOTSTRAP_OWNER_EMAIL.
+API: NODE_ENV, PORT, DATABASE_URL, DATABASE_SSL, JWT_SECRET (32+ characters in production), JWT_EXPIRES_IN, CORS_ORIGIN (comma-separated origins), BOOTSTRAP_OWNER_EMAIL, BOOTSTRAP_OWNER_KEY (private Owner registration key).
 
 Web: VITE_API_URL, VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, VITE_EMAILJS_PUBLIC_KEY. Copy apps/web/.env.example to apps/web/.env. EmailJS template variables: to_email, to_name, task_title, project_name, due_date. Configure EmailJS origin restrictions. VITE variables are public browser configuration and must not contain server secrets.
 
