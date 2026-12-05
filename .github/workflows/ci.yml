@@ -16,10 +16,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Inspect dependency advisories
-        run: |
-          npm audit --json > /tmp/orbit-audit.json || true
-          node -e 'const a=require("/tmp/orbit-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities||{})) { console.log("AUDIT_PACKAGE",name,"severity="+v.severity,"direct="+v.isDirect,"range="+v.range,"fixAvailable="+JSON.stringify(v.fixAvailable)); for (const via of v.via||[]) if (typeof via==="object") console.log("AUDIT_ADVISORY",via.title,"url="+via.url,"range="+via.range); }'
+      - name: Check dependency security
+        run: npm audit --audit-level=high
       - name: Run API tests
         run: npm test
       - name: Build web application
